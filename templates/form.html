@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>form</title>
+    <style>
+        td,td{
+            text-align:center;
+            padding:10px
+        }
+
+        div{
+           border:solid 2px black;
+           margin:100px;
+           margin-left:500px;
+           height:300px;
+           width:400px;
+           background-color:rgb(95, 216, 80);
+        }
+    </style>
+</head>
+<body>
+
+<div>
+<form action="" method="post">
+     {% csrf_token %}
+    <h3>PRODUCT DETAILS</h3>
+    <table>
+        <tr>
+            <th><label>Product Name:</label></th>
+            <td><input type="text" id="id1" name="name" required></td>
+        </tr>
+
+    <tr>
+        <th><label>Product price:</label></th>
+        <td><input type="number" id="id2" name="price" required></td>
+    </tr>
+
+    <tr>
+        <th><label>Description:</label></th>
+        <td><textarea id="id3" name="description" required></textarea></td>
+    </tr>
+    <tr>
+        <th colspan="2"><input type="submit"></th>
+    </tr>
+    </table>
+</form>
+</div>
+</body>
+</html>
