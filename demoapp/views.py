@@ -1,8 +1,10 @@
+from django.contrib.auth import authenticate, login
+from django.core.checks import messages
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
 
-from demoapp.form import StudentForm, EmployeeForm, LoginRegister, UserForm
-from demoapp.models import Product, Student, Employee
+from demoapp.form import StudentForm, EmployeeForm, LoginRegister, UserForm, ProductImage
+from demoapp.models import Product, Student, Employee, ProductDetails
 
 
 # Create your views here
@@ -10,7 +12,7 @@ def fun(request):
     return render(request, 'index.html')
 
 
-def product_form(request):
+def product_form(request):  # creating function by passing id of form elements
     if request.method == 'POST':
         name = request.POST['name']
         price = request.POST['price']
@@ -92,13 +94,61 @@ def employee_del(request, id):
 
 
 def userReg(request):
-    login_form=LoginRegister()
-    user_form=UserForm()
-    if request.method=='POST':
-        login_form=LoginRegister(request.POST)
-        user_form=UserForm(request.POST)
+    login_form = LoginRegister()
+    user_form = UserForm()
+    if request.method == 'POST':
+        login_form = LoginRegister(request.POST)
+        user_form = UserForm(request.POST)
         if login_form.is_valid() and user_form.is_valid():
-            login_form.save()
-            user_form.save()
+            user = login_form.save(commit=False)
+            user.is_user = True
+            user.save()
+            c = user_form.save(commit=False)
+            c.user = user
+            c.save()
             return redirect('register')
-    return render(request,'userRegister.html',{'login_form':login_form,'user_form':user_form})
+    return render(request, 'userRegister.html', {'login_form': login_form, 'user_form': user_form})
+
+
+def login_view(request):
+    if request.method == 'POST':
+        username = request.POST.get('uname')
+        password = request.POST.get('pass')
+        user = authenticate(request, username=username, password=password)
+        if user is not None:
+            login(request, user)
+            if user.is_staff:
+                return redirect('admin_home')
+            elif user.is_user:
+                return redirect('user_home')
+        else:
+            messages.info(request, 'invalid credentials')
+    return render(request, 'login.html')
+
+
+def admin_home(request):
+    return render(request, 'index.html')
+
+
+def user_home(request):
+    return render(request, 'index.html')
+
+
+def product_img(request):
+    form =ProductImage()
+    if request.method == 'POST':
+        form =ProductImage(request.POST,request.FILES)
+        if form.is_valid():
+            form.save()
+            return redirect('product_view')
+    return render(request, 'product_img.html', {'form': form})
+
+
+def product_view(request):
+    data = ProductDetails.objects.all()
+    return render(request, 'product_view.html', {'data': data})
+
+def product_del(request, id):
+    data = ProductDetails.objects.get(id=id)
+    data.delete()
+    return redirect('product_view')
